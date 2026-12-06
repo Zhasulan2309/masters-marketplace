@@ -1,0 +1,1813 @@
+openapi: 3.0.3
+info:
+  title: Marketplace API
+  version: 0.1.0
+  description: |
+    API маркетплейса мастеров и магазина материалов (Казахстан).
+    Клиенты: мобильное приложение (Flutter) и админка (React).
+
+    Общие правила:
+    * Базовый путь `/api/v1`, JSON, UTF-8, даты ISO-8601 UTC, деньги — строка/число в тенге (KZT).
+    * Авторизация: `Authorization: Bearer <accessToken>` (JWT, живёт ~15 мин) + refresh-токен.
+    * Язык ответов: заголовок `Accept-Language: ru|kk`.
+    * Списки: пагинация `page` (с 0) и `size` (по умолчанию 20, максимум 100).
+    * Ошибки: единый формат `Error` (см. components).
+    * Файлы: клиент просит `POST /files/upload-url`, грузит байты напрямую в хранилище
+      по presigned URL, затем вызывает `POST /files/{id}/confirm`; дальше везде используется `fileId`.
+servers:
+  - url: http://localhost:8080/api/v1
+    description: локальная разработка
+
+tags:
+  - { name: Auth, description: Вход, регистрация, токены }
+  - { name: Me, description: Профиль текущего пользователя }
+  - { name: Files, description: Загрузка файлов }
+  - { name: Dictionaries, description: Города и категории }
+  - { name: Specialists, description: Профиль мастера и каталог мастеров }
+  - { name: Orders, description: Заявки клиента }
+  - { name: Bids, description: Отклики мастеров }
+  - { name: Chat, description: Чат по заявке }
+  - { name: Reviews, description: Двусторонние отзывы }
+  - { name: Shop, description: Каталог товаров }
+  - { name: Cart, description: Корзина и заказ товаров }
+  - { name: Payments, description: Оплата (пока тестовая) }
+  - { name: Supplier, description: Кабинет поставщика }
+  - { name: Admin, description: Админка }
+
+security:
+  - bearerAuth: []
+
+paths:
+  # ------------------------------------------------------------ AUTH
+  /auth/otp/request:
+    post:
+      tags: [Auth]
+      summary: Отправить SMS-код на номер
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone: { type: string, example: "+77011234567" }
+      responses:
+        "204": { description: Код отправлен }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /auth/otp/verify:
+    post:
+      tags: [Auth]
+      summary: Войти или зарегистрироваться по коду
+      description: Если пользователя нет — создаётся с ролью CLIENT (fullName обязателен для новых).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code]
+              properties:
+                phone: { type: string }
+                code: { type: string, example: "123456" }
+                fullName: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AuthTokens" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Регистрация по email и паролю
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, fullName]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                fullName: { type: string }
+      responses:
+        "201": { $ref: "#/components/responses/AuthTokens" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Вход по email и паролю
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AuthTokens" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Обновить пару токенов (старый refresh аннулируется)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AuthTokens" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Выйти (аннулировать refresh-токен)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken: { type: string }
+      responses:
+        "204": { description: Ок }
+
+  # ------------------------------------------------------------ ME
+  /me:
+    get:
+      tags: [Me]
+      summary: Текущий пользователь
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Me" } } }
+    patch:
+      tags: [Me]
+      summary: Изменить профиль
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fullName: { type: string }
+                email: { type: string, format: email }
+                locale: { type: string, enum: [ru, kk] }
+                avatarFileId: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Me" } } }
+  /me/devices:
+    put:
+      tags: [Me]
+      summary: Зарегистрировать FCM-токен устройства
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fcmToken, platform]
+              properties:
+                fcmToken: { type: string }
+                platform: { type: string, enum: [ANDROID, IOS] }
+      responses:
+        "204": { description: Ок }
+  /me/addresses:
+    get:
+      tags: [Me]
+      summary: Мои адреса
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Address" } }
+    post:
+      tags: [Me]
+      summary: Добавить адрес
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/AddressInput" } } }
+      responses:
+        "201":
+          description: Создан
+          content: { application/json: { schema: { $ref: "#/components/schemas/Address" } } }
+  /me/addresses/{id}:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    put:
+      tags: [Me]
+      summary: Изменить адрес
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/AddressInput" } } }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Address" } } }
+    delete:
+      tags: [Me]
+      summary: Удалить адрес
+      responses:
+        "204": { description: Удалён }
+  /me/notifications:
+    get:
+      tags: [Me]
+      summary: Уведомления
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/Notification" } }
+  /me/notifications/read:
+    post:
+      tags: [Me]
+      summary: Отметить прочитанными (все или список)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids: { type: array, items: { type: string, format: uuid } }
+      responses:
+        "204": { description: Ок }
+
+  # ------------------------------------------------------------ FILES
+  /files/upload-url:
+    post:
+      tags: [Files]
+      summary: Получить presigned URL для загрузки
+      description: |
+        Лимиты: изображения jpeg/png/webp до 10 МБ; документы мастеров (visibility=PRIVATE) — jpeg/png/pdf до 10 МБ.
+        URL действует ~10 минут. Клиент делает `PUT` с телом файла и заголовком `Content-Type`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contentType, sizeBytes, purpose]
+              properties:
+                contentType: { type: string, example: image/jpeg }
+                sizeBytes: { type: integer, format: int64 }
+                purpose:
+                  type: string
+                  enum: [AVATAR, ORDER_PHOTO, CHAT, PORTFOLIO, SPECIALIST_DOC, PRODUCT, CATEGORY]
+      responses:
+        "201":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fileId: { type: string, format: uuid }
+                  uploadUrl: { type: string, format: uri }
+                  expiresAt: { type: string, format: date-time }
+  /files/{id}/confirm:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Files]
+      summary: Подтвердить загрузку (сервер проверит файл и сделает превью)
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/FileRef" } } }
+  /files/{id}/download-url:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    get:
+      tags: [Files]
+      summary: Временная ссылка на приватный файл (только владелец и админ)
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url: { type: string, format: uri }
+                  expiresAt: { type: string, format: date-time }
+
+  # ------------------------------------------------------------ DICTIONARIES
+  /cities:
+    get:
+      tags: [Dictionaries]
+      summary: Города
+      security: []
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/City" } }
+  /service-categories:
+    get:
+      tags: [Dictionaries]
+      summary: Категории услуг (дерево)
+      security: []
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Category" } }
+
+  # ------------------------------------------------------------ SPECIALISTS
+  /specialists/me:
+    get:
+      tags: [Specialists]
+      summary: Мой профиль мастера
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/SpecialistProfile" } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Specialists]
+      summary: Создать или обновить профиль мастера (добавляет роль SPECIALIST)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SpecialistProfileInput" } } }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/SpecialistProfile" } } }
+  /specialists/me/submit:
+    post:
+      tags: [Specialists]
+      summary: Отправить профиль на модерацию (нужен хотя бы один документ)
+      responses:
+        "200":
+          description: Статус PENDING
+          content: { application/json: { schema: { $ref: "#/components/schemas/SpecialistProfile" } } }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /specialists/me/documents:
+    post:
+      tags: [Specialists]
+      summary: Добавить документ (файл с purpose=SPECIALIST_DOC)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [docType, fileId]
+              properties:
+                docType: { type: string, enum: [ID_CARD, CERTIFICATE, OTHER] }
+                fileId: { type: string, format: uuid }
+      responses:
+        "201": { description: Добавлен }
+  /specialists/me/portfolio:
+    post:
+      tags: [Specialists]
+      summary: Добавить фото работы
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fileId]
+              properties:
+                fileId: { type: string, format: uuid }
+                caption: { type: string }
+      responses:
+        "201": { description: Добавлено }
+  /specialists/me/availability:
+    put:
+      tags: [Specialists]
+      summary: Включить или выключить приём заказов
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isAvailable]
+              properties:
+                isAvailable: { type: boolean }
+      responses:
+        "204": { description: Ок }
+  /specialists:
+    get:
+      tags: [Specialists]
+      summary: Каталог одобренных мастеров
+      parameters:
+        - { name: cityId, in: query, schema: { type: integer } }
+        - { name: categoryId, in: query, schema: { type: integer } }
+        - { name: minRating, in: query, schema: { type: number } }
+        - { name: sort, in: query, schema: { type: string, enum: [rating, reviews, newest], default: rating } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/SpecialistCard" } }
+  /specialists/{id}:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    get:
+      tags: [Specialists]
+      summary: Публичный профиль мастера
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/SpecialistPublic" } } }
+  /specialists/{id}/reviews:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    get:
+      tags: [Reviews]
+      summary: Отзывы о мастере
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/Review" } }
+
+  # ------------------------------------------------------------ ORDERS
+  /orders:
+    post:
+      tags: [Orders]
+      summary: Создать заявку (клиент)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/OrderInput" } } }
+      responses:
+        "201":
+          description: Создана, статус OPEN. Подходящим мастерам уходит push.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } }
+    get:
+      tags: [Orders]
+      summary: Мои заявки (клиент) или назначенные мне (мастер)
+      parameters:
+        - { name: as, in: query, schema: { type: string, enum: [client, specialist], default: client } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/OrderStatus" } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/Order" } }
+  /orders/feed:
+    get:
+      tags: [Orders]
+      summary: Лента открытых заявок для мастера (по его городу и категориям)
+      parameters:
+        - { name: categoryId, in: query, schema: { type: integer } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/Order" } }
+  /orders/{id}:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    get:
+      tags: [Orders]
+      summary: Заявка (владелец, мастер с откликом или админ)
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Orders]
+      summary: Изменить заявку (только пока OPEN и нет принятого отклика)
+      requestBody:
+        content: { application/json: { schema: { $ref: "#/components/schemas/OrderInput" } } }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } }
+  /orders/{id}/cancel:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Orders]
+      summary: Отменить заявку
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } }
+  /orders/{id}/start:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Orders]
+      summary: Мастер начал работу (ASSIGNED → IN_PROGRESS)
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } }
+  /orders/{id}/complete:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Orders]
+      summary: Мастер отметил работу выполненной
+      description: Статус COMPLETED ставится после подтверждения клиентом (confirm) или автоматически через 48 ч.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                finalPrice: { type: number, description: "Если цена отличается от отклика" }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } }
+  /orders/{id}/confirm:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Orders]
+      summary: Клиент подтвердил выполнение (→ COMPLETED, открываются отзывы)
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } }
+  /orders/{id}/dispute:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Orders]
+      summary: Открыть спор (клиент или мастер)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: Статус DISPUTED
+          content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } }
+
+  # ------------------------------------------------------------ BIDS
+  /orders/{id}/bids:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Bids]
+      summary: Оставить отклик (мастер; один на заявку)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/BidInput" } } }
+      responses:
+        "201":
+          description: Создан, клиенту уходит push, создаётся чат
+          content: { application/json: { schema: { $ref: "#/components/schemas/Bid" } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+    get:
+      tags: [Bids]
+      summary: Отклики по заявке (владелец заявки)
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Bid" } }
+  /bids/{id}/accept:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Bids]
+      summary: Принять отклик (клиент). Остальные отклики → REJECTED, заявка → ASSIGNED
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } }
+  /bids/{id}/withdraw:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Bids]
+      summary: Отозвать отклик (мастер, пока PENDING)
+      responses:
+        "204": { description: Ок }
+  /bids/mine:
+    get:
+      tags: [Bids]
+      summary: Мои отклики (мастер)
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/Bid" } }
+
+  # ------------------------------------------------------------ CHAT
+  /chats:
+    get:
+      tags: [Chat]
+      summary: Мои чаты
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ChatSummary" } }
+  /chats/{id}/messages:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    get:
+      tags: [Chat]
+      summary: История (курсорная пагинация, от новых к старым)
+      parameters:
+        - { name: before, in: query, description: "id или время самого старого уже загруженного сообщения", schema: { type: string } }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Message" } }
+    post:
+      tags: [Chat]
+      summary: Отправить сообщение (резерв, если нет WebSocket)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body: { type: string, maxLength: 4000 }
+                fileId: { type: string, format: uuid }
+      responses:
+        "201":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Message" } } }
+  /chats/{id}/read:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Chat]
+      summary: Отметить сообщения прочитанными
+      responses:
+        "204": { description: Ок }
+  /ws:
+    get:
+      tags: [Chat]
+      summary: "WebSocket (STOMP). Подключение: /ws?token=<accessToken>"
+      description: |
+        Подписки: `/user/queue/messages` (новые сообщения), `/user/queue/events` (смена статуса заявки, новый отклик).
+        Отправка: `/app/chats/{chatId}/send` с `{ "body": "...", "fileId": null }`.
+        Фоновые уведомления доставляются через FCM.
+      responses:
+        "101": { description: Switching Protocols }
+
+  # ------------------------------------------------------------ REVIEWS
+  /orders/{id}/reviews:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Reviews]
+      summary: Оставить отзыв о второй стороне (только по COMPLETED, один раз)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                comment: { type: string, maxLength: 2000 }
+      responses:
+        "201":
+          description: Создан
+          content: { application/json: { schema: { $ref: "#/components/schemas/Review" } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /users/{id}/reviews:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    get:
+      tags: [Reviews]
+      summary: Отзывы о пользователе как о клиенте
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/Review" } }
+
+  # ------------------------------------------------------------ SHOP
+  /product-categories:
+    get:
+      tags: [Shop]
+      summary: Категории товаров (дерево)
+      security: []
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Category" } }
+  /products:
+    get:
+      tags: [Shop]
+      summary: Каталог товаров
+      security: []
+      parameters:
+        - { name: categoryId, in: query, schema: { type: integer } }
+        - { name: q, in: query, description: Поиск по названию, schema: { type: string } }
+        - { name: priceFrom, in: query, schema: { type: number } }
+        - { name: priceTo, in: query, schema: { type: number } }
+        - { name: inStock, in: query, schema: { type: boolean } }
+        - { name: sort, in: query, schema: { type: string, enum: [price_asc, price_desc, newest], default: newest } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/Product" } }
+  /products/{id}:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    get:
+      tags: [Shop]
+      summary: Товар
+      security: []
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } }
+
+  # ------------------------------------------------------------ CART / SHOP ORDERS
+  /cart:
+    get:
+      tags: [Cart]
+      summary: Корзина
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Cart" } } }
+    delete:
+      tags: [Cart]
+      summary: Очистить корзину
+      responses:
+        "204": { description: Ок }
+  /cart/items:
+    put:
+      tags: [Cart]
+      summary: Установить количество товара (0 = удалить)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId, quantity]
+              properties:
+                productId: { type: string, format: uuid }
+                quantity: { type: number, minimum: 0 }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Cart" } } }
+  /shop-orders:
+    post:
+      tags: [Cart]
+      summary: Оформить заказ из корзины (цены и остатки перепроверяются на сервере)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cityId, street, phone]
+              properties:
+                serviceOrderId: { type: string, format: uuid, description: "Привязка к заявке на услугу, если материалы для работы мастера" }
+                cityId: { type: integer }
+                street: { type: string }
+                addressDetails: { type: string }
+                phone: { type: string }
+      responses:
+        "201":
+          description: Создан, статус NEW. Далее оплата через /payments
+          content: { application/json: { schema: { $ref: "#/components/schemas/ShopOrder" } } }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+    get:
+      tags: [Cart]
+      summary: Мои заказы товаров
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/ShopOrder" } }
+  /shop-orders/{id}:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    get:
+      tags: [Cart]
+      summary: Заказ товаров
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/ShopOrder" } } }
+  /shop-orders/{id}/cancel:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Cart]
+      summary: Отменить (пока не передан в доставку)
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/ShopOrder" } } }
+
+  # ------------------------------------------------------------ PAYMENTS
+  /payments:
+    post:
+      tags: [Payments]
+      summary: Создать платёж (заказ услуги или заказ товаров)
+      description: |
+        Сейчас провайдер TEST: платёж завершается через `/payments/{id}/test-complete`.
+        Для реального провайдера вернётся `paymentUrl` на страницу оплаты, результат придёт вебхуком.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                orderId: { type: string, format: uuid }
+                shopOrderId: { type: string, format: uuid }
+              description: Ровно одно из полей orderId / shopOrderId
+      responses:
+        "201":
+          description: Создан
+          content: { application/json: { schema: { $ref: "#/components/schemas/Payment" } } }
+  /payments/{id}:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    get:
+      tags: [Payments]
+      summary: Статус платежа
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Payment" } } }
+  /payments/{id}/test-complete:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Payments]
+      summary: Тестовое завершение платежа (отключено в production)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [result]
+              properties:
+                result: { type: string, enum: [SUCCEEDED, FAILED] }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Payment" } } }
+  /payments/webhook/{provider}:
+    post:
+      tags: [Payments]
+      summary: Вебхук платёжного провайдера (подпись проверяется, JWT не нужен)
+      security: []
+      parameters:
+        - { name: provider, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content: { application/json: { schema: { type: object } } }
+      responses:
+        "200": { description: Принято }
+
+  # ------------------------------------------------------------ SUPPLIER
+  /supplier/me:
+    get:
+      tags: [Supplier]
+      summary: Мой поставщик
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Supplier" } } }
+    put:
+      tags: [Supplier]
+      summary: Создать или обновить данные поставщика (после регистрации ждёт одобрения админа)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                bin: { type: string, example: "123456789012" }
+                phone: { type: string }
+                cityId: { type: integer }
+                address: { type: string }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Supplier" } } }
+  /supplier/products:
+    get:
+      tags: [Supplier]
+      summary: Мои товары
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/SupplierProduct" } }
+    post:
+      tags: [Supplier]
+      summary: Создать товар
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SupplierProductInput" } } }
+      responses:
+        "201":
+          description: Создан
+          content: { application/json: { schema: { $ref: "#/components/schemas/SupplierProduct" } } }
+  /supplier/products/{id}:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    put:
+      tags: [Supplier]
+      summary: Изменить товар
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SupplierProductInput" } } }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/SupplierProduct" } } }
+    delete:
+      tags: [Supplier]
+      summary: Снять с продажи (is_active=false)
+      responses:
+        "204": { description: Ок }
+  /supplier/products/{id}/stock:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    patch:
+      tags: [Supplier]
+      summary: Обновить остаток
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stockQty]
+              properties:
+                stockQty: { type: number, minimum: 0 }
+      responses:
+        "204": { description: Ок }
+  /supplier/order-items:
+    get:
+      tags: [Supplier]
+      summary: Позиции заказов для сборки
+      parameters:
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/FulfillmentStatus" } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/ShopOrderItem" } }
+  /supplier/order-items/{id}/status:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    patch:
+      tags: [Supplier]
+      summary: Сменить статус позиции (подтвердил, собрал, отправил, отказал)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { $ref: "#/components/schemas/FulfillmentStatus" }
+      responses:
+        "204": { description: Ок }
+
+  # ------------------------------------------------------------ ADMIN
+  /admin/dashboard:
+    get:
+      tags: [Admin]
+      summary: Сводка (заказы, выручка, комиссия, маржа за период)
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ordersTotal: { type: integer }
+                  ordersCompleted: { type: integer }
+                  gmv: { type: number }
+                  commissionEarned: { type: number }
+                  shopRevenue: { type: number }
+                  shopMargin: { type: number }
+                  newUsers: { type: integer }
+                  pendingSpecialists: { type: integer }
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: Пользователи
+      parameters:
+        - { name: q, in: query, description: Поиск по имени, телефону, email, schema: { type: string } }
+        - { name: role, in: query, schema: { $ref: "#/components/schemas/Role" } }
+        - { name: status, in: query, schema: { type: string, enum: [ACTIVE, BLOCKED, DELETED] } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/Me" } }
+  /admin/users/{id}/block:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Admin]
+      summary: Заблокировать или разблокировать
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [blocked]
+              properties:
+                blocked: { type: boolean }
+                reason: { type: string }
+      responses:
+        "204": { description: Ок }
+  /admin/specialists:
+    get:
+      tags: [Admin]
+      summary: Анкеты мастеров (очередь модерации)
+      parameters:
+        - { name: moderationStatus, in: query, schema: { $ref: "#/components/schemas/ModerationStatus" } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/SpecialistProfile" } }
+  /admin/specialists/{id}/moderate:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Admin]
+      summary: Одобрить или отклонить анкету
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [APPROVED, REJECTED] }
+                comment: { type: string, description: "Обязателен при REJECTED" }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/SpecialistProfile" } } }
+  /admin/suppliers/{id}/status:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    patch:
+      tags: [Admin]
+      summary: Одобрить или заблокировать поставщика
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [ACTIVE, BLOCKED] }
+      responses:
+        "204": { description: Ок }
+  /admin/orders:
+    get:
+      tags: [Admin]
+      summary: Все заявки
+      parameters:
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/OrderStatus" } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/Order" } }
+  /admin/orders/{id}/resolve-dispute:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Admin]
+      summary: Разрешить спор
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome]
+              properties:
+                outcome: { type: string, enum: [COMPLETE, CANCEL] }
+                note: { type: string }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } }
+  /admin/reviews/{id}/hide:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    post:
+      tags: [Admin]
+      summary: Скрыть отзыв (рейтинг пересчитывается)
+      responses:
+        "204": { description: Ок }
+  /admin/shop-orders:
+    get:
+      tags: [Admin]
+      summary: Все заказы товаров
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/ShopOrder" } }
+  /admin/service-categories:
+    post:
+      tags: [Admin]
+      summary: Создать категорию услуг
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CategoryInput" } } }
+      responses:
+        "201":
+          description: Создана
+          content: { application/json: { schema: { $ref: "#/components/schemas/Category" } } }
+  /admin/service-categories/{id}:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    put:
+      tags: [Admin]
+      summary: Изменить категорию услуг
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CategoryInput" } } }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Category" } } }
+  /admin/product-categories:
+    post:
+      tags: [Admin]
+      summary: Создать категорию товаров
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CategoryInput" } } }
+      responses:
+        "201":
+          description: Создана
+          content: { application/json: { schema: { $ref: "#/components/schemas/Category" } } }
+  /admin/product-categories/{id}:
+    parameters: [{ $ref: "#/components/parameters/IdPath" }]
+    put:
+      tags: [Admin]
+      summary: Изменить категорию товаров
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CategoryInput" } } }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/Category" } } }
+  /admin/products:
+    get:
+      tags: [Admin]
+      summary: Все товары (включая неактивные), с ценой поставщика и маржой
+      parameters:
+        - { name: supplierId, in: query, schema: { type: string, format: uuid } }
+        - { name: q, in: query, schema: { type: string } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/SupplierProduct" } }
+  /admin/commission-rules:
+    get:
+      tags: [Admin]
+      summary: Правила комиссии
+      responses:
+        "200":
+          description: Ок
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/CommissionRule" } }
+    post:
+      tags: [Admin]
+      summary: Добавить правило (действует для новых заказов; старые хранят снимок)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [percent]
+              properties:
+                serviceCategoryId: { type: integer, nullable: true, description: "null = по умолчанию" }
+                percent: { type: number, minimum: 0, maximum: 100 }
+      responses:
+        "201":
+          description: Создано
+          content: { application/json: { schema: { $ref: "#/components/schemas/CommissionRule" } } }
+  /admin/audit-log:
+    get:
+      tags: [Admin]
+      summary: Журнал действий админов
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200":
+          description: Ок
+          content: { application/json: { schema: { $ref: "#/components/schemas/PageMeta" } } }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    IdPath:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+    Size:
+      name: size
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+  responses:
+    AuthTokens:
+      description: Токены и пользователь
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/AuthResponse" }
+    BadRequest:
+      description: Некорректный запрос или ошибка валидации
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unauthorized:
+      description: Нет или неверный токен
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Не найдено
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Conflict:
+      description: Конфликт (дубль, неверный статус)
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unprocessable:
+      description: Нарушено бизнес-правило
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    TooManyRequests:
+      description: Слишком много запросов
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        code: { type: string, example: ORDER_INVALID_STATUS }
+        message: { type: string }
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+    PageMeta:
+      type: object
+      properties:
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+
+    Role: { type: string, enum: [CLIENT, SPECIALIST, SUPPLIER, ADMIN] }
+    OrderStatus:
+      type: string
+      enum: [OPEN, ASSIGNED, IN_PROGRESS, COMPLETED, CANCELLED, DISPUTED]
+    ModerationStatus: { type: string, enum: [DRAFT, PENDING, APPROVED, REJECTED] }
+    FulfillmentStatus:
+      type: string
+      enum: [NEW, CONFIRMED, PACKED, SHIPPED, DELIVERED, REJECTED]
+
+    FileRef:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        urls:
+          type: object
+          description: Для PUBLIC-файлов; для PRIVATE пусто, используйте download-url
+          properties:
+            thumb: { type: string, format: uri }
+            medium: { type: string, format: uri }
+            original: { type: string, format: uri }
+
+    AuthResponse:
+      type: object
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresIn: { type: integer, description: секунды }
+        isNewUser: { type: boolean }
+        user: { $ref: "#/components/schemas/Me" }
+
+    Me:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        phone: { type: string, nullable: true }
+        email: { type: string, nullable: true }
+        fullName: { type: string }
+        avatar: { $ref: "#/components/schemas/FileRef" }
+        locale: { type: string, enum: [ru, kk] }
+        roles: { type: array, items: { $ref: "#/components/schemas/Role" } }
+        clientRating: { $ref: "#/components/schemas/Rating" }
+        specialistRating: { $ref: "#/components/schemas/Rating" }
+        status: { type: string, enum: [ACTIVE, BLOCKED, DELETED] }
+
+    Rating:
+      type: object
+      properties:
+        average: { type: number, format: float, example: 4.8 }
+        count: { type: integer }
+
+    City:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string, description: По Accept-Language }
+    Category:
+      type: object
+      properties:
+        id: { type: integer }
+        parentId: { type: integer, nullable: true }
+        slug: { type: string }
+        name: { type: string }
+        image: { $ref: "#/components/schemas/FileRef" }
+        children:
+          type: array
+          items: { $ref: "#/components/schemas/Category" }
+    CategoryInput:
+      type: object
+      required: [slug, nameRu, nameKk]
+      properties:
+        parentId: { type: integer, nullable: true }
+        slug: { type: string }
+        nameRu: { type: string }
+        nameKk: { type: string }
+        imageFileId: { type: string, format: uuid }
+        sortOrder: { type: integer }
+        isActive: { type: boolean }
+
+    Address:
+      allOf:
+        - $ref: "#/components/schemas/AddressInput"
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+    AddressInput:
+      type: object
+      required: [cityId, street]
+      properties:
+        label: { type: string }
+        cityId: { type: integer }
+        street: { type: string }
+        details: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        isDefault: { type: boolean }
+
+    Notification:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, example: NEW_BID }
+        payload: { type: object }
+        readAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    SpecialistProfileInput:
+      type: object
+      required: [cityId, categoryIds]
+      properties:
+        cityId: { type: integer }
+        categoryIds: { type: array, items: { type: integer }, minItems: 1 }
+        bio: { type: string }
+        experienceYears: { type: integer, minimum: 0 }
+        hourlyRateFrom: { type: number }
+    SpecialistProfile:
+      type: object
+      properties:
+        userId: { type: string, format: uuid }
+        fullName: { type: string }
+        cityId: { type: integer }
+        categoryIds: { type: array, items: { type: integer } }
+        bio: { type: string }
+        experienceYears: { type: integer }
+        hourlyRateFrom: { type: number }
+        moderationStatus: { $ref: "#/components/schemas/ModerationStatus" }
+        moderationComment: { type: string, nullable: true }
+        isAvailable: { type: boolean }
+        documents:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              docType: { type: string }
+              fileId: { type: string, format: uuid }
+    SpecialistCard:
+      type: object
+      properties:
+        userId: { type: string, format: uuid }
+        fullName: { type: string }
+        avatar: { $ref: "#/components/schemas/FileRef" }
+        categories: { type: array, items: { type: string } }
+        rating: { $ref: "#/components/schemas/Rating" }
+        experienceYears: { type: integer }
+        hourlyRateFrom: { type: number }
+    SpecialistPublic:
+      allOf:
+        - $ref: "#/components/schemas/SpecialistCard"
+        - type: object
+          properties:
+            bio: { type: string }
+            completedOrders: { type: integer }
+            portfolio:
+              type: array
+              items:
+                type: object
+                properties:
+                  file: { $ref: "#/components/schemas/FileRef" }
+                  caption: { type: string }
+
+    OrderInput:
+      type: object
+      required: [serviceCategoryId, title, cityId, street]
+      properties:
+        serviceCategoryId: { type: integer }
+        title: { type: string, maxLength: 200 }
+        description: { type: string }
+        cityId: { type: integer }
+        street: { type: string }
+        addressDetails: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        scheduledAt: { type: string, format: date-time, nullable: true }
+        budgetFrom: { type: number }
+        budgetTo: { type: number }
+        photoFileIds: { type: array, items: { type: string, format: uuid }, maxItems: 10 }
+    Order:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        status: { $ref: "#/components/schemas/OrderStatus" }
+        client:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            fullName: { type: string }
+            avatar: { $ref: "#/components/schemas/FileRef" }
+            rating: { $ref: "#/components/schemas/Rating" }
+        serviceCategory: { $ref: "#/components/schemas/Category" }
+        title: { type: string }
+        description: { type: string }
+        cityId: { type: integer }
+        street: { type: string, description: "Точный адрес виден только клиенту и выбранному мастеру" }
+        addressDetails: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        scheduledAt: { type: string, format: date-time, nullable: true }
+        budgetFrom: { type: number }
+        budgetTo: { type: number }
+        photos: { type: array, items: { $ref: "#/components/schemas/FileRef" } }
+        bidsCount: { type: integer }
+        specialistId: { type: string, format: uuid, nullable: true }
+        acceptedBidId: { type: string, format: uuid, nullable: true }
+        finalPrice: { type: number, nullable: true }
+        commissionPercent: { type: number, nullable: true }
+        commissionAmount: { type: number, nullable: true }
+        myBid: { $ref: "#/components/schemas/Bid" }
+        createdAt: { type: string, format: date-time }
+
+    BidInput:
+      type: object
+      required: [price]
+      properties:
+        price: { type: number, minimum: 0 }
+        estimatedHours: { type: number }
+        message: { type: string, maxLength: 2000 }
+    Bid:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        orderId: { type: string, format: uuid }
+        specialist: { $ref: "#/components/schemas/SpecialistCard" }
+        price: { type: number }
+        estimatedHours: { type: number }
+        message: { type: string }
+        status: { type: string, enum: [PENDING, ACCEPTED, REJECTED, WITHDRAWN] }
+        chatId: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+
+    ChatSummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        orderId: { type: string, format: uuid }
+        orderTitle: { type: string }
+        peer:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            fullName: { type: string }
+            avatar: { $ref: "#/components/schemas/FileRef" }
+        lastMessage: { $ref: "#/components/schemas/Message" }
+        unreadCount: { type: integer }
+    Message:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        chatId: { type: string, format: uuid }
+        senderId: { type: string, format: uuid }
+        body: { type: string, nullable: true }
+        file: { $ref: "#/components/schemas/FileRef" }
+        createdAt: { type: string, format: date-time }
+        readAt: { type: string, format: date-time, nullable: true }
+
+    Review:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        orderId: { type: string, format: uuid }
+        authorName: { type: string }
+        authorAvatar: { $ref: "#/components/schemas/FileRef" }
+        targetRole: { type: string, enum: [CLIENT, SPECIALIST] }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    Product:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        categoryId: { type: integer }
+        name: { type: string, description: По Accept-Language }
+        description: { type: string }
+        unit: { type: string, example: шт }
+        price: { type: number }
+        inStock: { type: boolean }
+        images: { type: array, items: { $ref: "#/components/schemas/FileRef" } }
+    SupplierProduct:
+      allOf:
+        - $ref: "#/components/schemas/Product"
+        - type: object
+          description: Доп. поля только для поставщика и админа
+          properties:
+            supplierId: { type: string, format: uuid }
+            sku: { type: string }
+            costPrice: { type: number }
+            stockQty: { type: number }
+            isActive: { type: boolean }
+    SupplierProductInput:
+      type: object
+      required: [categoryId, nameRu, unit, costPrice, price]
+      properties:
+        categoryId: { type: integer }
+        sku: { type: string }
+        nameRu: { type: string }
+        nameKk: { type: string }
+        descriptionRu: { type: string }
+        descriptionKk: { type: string }
+        unit: { type: string }
+        costPrice: { type: number, minimum: 0 }
+        price: { type: number, minimum: 0 }
+        stockQty: { type: number, minimum: 0 }
+        imageFileIds: { type: array, items: { type: string, format: uuid } }
+        isActive: { type: boolean }
+    Supplier:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        bin: { type: string }
+        phone: { type: string }
+        cityId: { type: integer }
+        address: { type: string }
+        status: { type: string, enum: [PENDING, ACTIVE, BLOCKED] }
+
+    Cart:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              product: { $ref: "#/components/schemas/Product" }
+              quantity: { type: number }
+              lineTotal: { type: number }
+        itemsTotal: { type: number }
+    ShopOrderItem:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        productName: { type: string }
+        unit: { type: string }
+        quantity: { type: number }
+        unitPrice: { type: number }
+        fulfillmentStatus: { $ref: "#/components/schemas/FulfillmentStatus" }
+    ShopOrder:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        serviceOrderId: { type: string, format: uuid, nullable: true }
+        status: { type: string, enum: [NEW, PAID, PROCESSING, DELIVERING, DELIVERED, CANCELLED] }
+        items: { type: array, items: { $ref: "#/components/schemas/ShopOrderItem" } }
+        itemsTotal: { type: number }
+        deliveryFee: { type: number }
+        total: { type: number }
+        cityId: { type: integer }
+        street: { type: string }
+        addressDetails: { type: string }
+        phone: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    Payment:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        orderId: { type: string, format: uuid, nullable: true }
+        shopOrderId: { type: string, format: uuid, nullable: true }
+        amount: { type: number }
+        currency: { type: string, example: KZT }
+        provider: { type: string, example: TEST }
+        status: { type: string, enum: [PENDING, SUCCEEDED, FAILED, REFUNDED] }
+        isTest: { type: boolean }
+        paymentUrl: { type: string, format: uri, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    CommissionRule:
+      type: object
+      properties:
+        id: { type: integer }
+        serviceCategoryId: { type: integer, nullable: true }
+        percent: { type: number }
+        activeFrom: { type: string, format: date-time }

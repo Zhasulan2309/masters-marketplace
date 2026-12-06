@@ -1,0 +1,17 @@
+.env
+.idea/
+.vscode/
+*.iml
+
+# backend
+backend/target/
+
+# admin
+admin/node_modules/
+admin/dist/
+
+# mobile
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins*
+mobile/pubspec.lock

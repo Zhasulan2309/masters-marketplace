@@ -1,0 +1,14 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Мастера рядом",
+  "loginTitle": "Вход",
+  "phoneLabel": "Номер телефона",
+  "codeLabel": "Код из SMS",
+  "sendCode": "Получить код",
+  "signIn": "Войти",
+  "tabOrders": "Заявки",
+  "tabShop": "Магазин",
+  "tabChats": "Чаты",
+  "tabProfile": "Профиль",
+  "comingSoon": "Скоро здесь появится раздел"
+}

@@ -1,0 +1,14 @@
+{
+  "@@locale": "kk",
+  "appTitle": "Шеберлер жақын",
+  "loginTitle": "Кіру",
+  "phoneLabel": "Телефон нөмірі",
+  "codeLabel": "SMS-тегі код",
+  "sendCode": "Код алу",
+  "signIn": "Кіру",
+  "tabOrders": "Өтінімдер",
+  "tabShop": "Дүкен",
+  "tabChats": "Чаттар",
+  "tabProfile": "Профиль",
+  "comingSoon": "Бұл бөлім жақында қосылады"
+}
