@@ -1,73 +1,90 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../core/token_storage.dart';
-
+import '../../core/theme.dart';
+import '../../core/ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../catalog/catalog_screen.dart';
-import '../orders/orders_data.dart';
 import '../orders/orders_screen.dart';
+import 'auth_action.dart';
 
-/// Каркас главного экрана: нижняя навигация. Содержимое вкладок наполняем по этапам плана.
-class HomeScreen extends ConsumerStatefulWidget {
+/// Главный экран с нижней навигацией. Вкладки плавно сменяют друг друга и сохраняют состояние.
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final loggedIn = ref.watch(loggedInProvider).valueOrNull ?? false;
-    final tabs = <({String label, IconData icon})>[
-      (label: l10n.tabMasters, icon: Icons.handyman_outlined),
-      (label: l10n.tabOrders, icon: Icons.assignment_outlined),
-      (label: l10n.tabShop, icon: Icons.storefront_outlined),
-      (label: l10n.tabChats, icon: Icons.chat_bubble_outline),
-      (label: l10n.tabProfile, icon: Icons.person_outline),
+    final tabs = <({String label, IconData icon, IconData selected})>[
+      (label: l10n.tabMasters, icon: Icons.handyman_outlined, selected: Icons.handyman_rounded),
+      (label: l10n.tabOrders, icon: Icons.assignment_outlined, selected: Icons.assignment_rounded),
+      (label: l10n.tabShop, icon: Icons.storefront_outlined, selected: Icons.storefront_rounded),
+      (label: l10n.tabChats, icon: Icons.chat_bubble_outline_rounded, selected: Icons.chat_bubble_rounded),
+      (label: l10n.tabProfile, icon: Icons.person_outline_rounded, selected: Icons.person_rounded),
+    ];
+
+    final pages = <Widget>[
+      const CatalogScreen(),
+      const OrdersScreen(),
+      for (var i = 2; i < tabs.length; i++) _ComingSoon(icon: tabs[i].selected, title: tabs[i].label),
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(tabs[_index].label),
-        actions: [
-          if (loggedIn)
-            IconButton(
-              tooltip: l10n.logout,
-              icon: const Icon(Icons.logout),
-              onPressed: () async {
-                await ref.read(tokenStorageProvider).clear();
-                ref.invalidate(loggedInProvider);
-                ref.invalidate(myOrdersProvider);
-                ref.invalidate(feedProvider);
-                ref.invalidate(meProvider);
-              },
-            )
-          else
-            IconButton(
-              tooltip: l10n.loginAction,
-              icon: const Icon(Icons.login),
-              onPressed: () => context.push('/login'),
-            ),
+      body: IndexedStack(
+        index: _index,
+        children: [
+          for (var i = 0; i < pages.length; i++)
+            // Неактивные вкладки не перерисовываются, активная плавно проявляется
+            _TabFade(active: i == _index, child: pages[i]),
         ],
       ),
-      body: switch (_index) {
-        0 => const CatalogScreen(),
-        1 => const OrdersScreen(),
-        _ => Center(child: Text(l10n.comingSoon)),
-      },
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
+        animationDuration: Motion.normal,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: [
-          for (final t in tabs) NavigationDestination(icon: Icon(t.icon), label: t.label),
+          for (final t in tabs)
+            NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: t.label),
         ],
       ),
+    );
+  }
+}
+
+class _TabFade extends StatelessWidget {
+  const _TabFade({required this.active, required this.child});
+  final bool active;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TickerMode(
+        enabled: active,
+        child: AnimatedOpacity(
+          opacity: active ? 1 : 0,
+          duration: reduceMotion(context) ? Duration.zero : Motion.normal,
+          curve: Motion.enter,
+          child: child,
+        ),
+      );
+}
+
+class _ComingSoon extends StatelessWidget {
+  const _ComingSoon({required this.icon, required this.title});
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(title), actions: const [AuthAction(), SizedBox(width: 4)]),
+      body: EmptyState(icon: icon, title: title, subtitle: l10n.comingSoon),
     );
   }
 }

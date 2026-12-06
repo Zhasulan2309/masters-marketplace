@@ -125,5 +125,43 @@
   "confirmCancel": "Өтінімнен бас тарту керек пе?",
   "yes": "Иә",
   "no": "Жоқ",
-  "orderAddressHidden": "Клиент сізді таңдаса, нақты мекенжай ашылады"
+  "orderAddressHidden": "Клиент сізді таңдаса, нақты мекенжай ашылады",
+  "heroTitle": "Шеберді бірнеше\nминутта табамыз",
+  "servicesTitle": "Қызметтер",
+  "topMasters": "Үздік шеберлер",
+  "verifiedBadge": "Тексерілген",
+  "verifiedNote": "Құжаттарды әкімші тексерді",
+  "bestPrice": "Үздік баға",
+  "statRating": "Рейтинг",
+  "statExperience": "Тәжірибе",
+  "statRate": "Бағасы",
+  "yearsUnit": "жыл",
+  "perHourUnit": "тг/сағ",
+  "stepOpen": "Өтінім",
+  "stepChosen": "Шебер",
+  "stepWork": "Жұмыс",
+  "stepDone": "Дайын",
+  "codeSentTo": "Код {phone} нөміріне жіберілді",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "changeNumber": "Нөмірді өзгерту",
+  "loginSubtitle": "Қызмет тапсырыс беру және өтінімдерге жауап беру үшін кіріңіз",
+  "welcomeTitle": "Қош келдіңіз",
+  "mastersFound": "{count} шебер",
+  "@mastersFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tapToHire": "Тапсырманы сипаттаңыз, шеберлер баға ұсынады",
+  "orderSectionWhat": "Не істеу керек",
+  "orderSectionWhere": "Қайда",
+  "orderSectionBudget": "Бюджет"
 }

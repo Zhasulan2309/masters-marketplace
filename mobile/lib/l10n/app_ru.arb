@@ -125,5 +125,43 @@
   "confirmCancel": "Отменить заявку?",
   "yes": "Да",
   "no": "Нет",
-  "orderAddressHidden": "Точный адрес откроется, если клиент выберет вас"
+  "orderAddressHidden": "Точный адрес откроется, если клиент выберет вас",
+  "heroTitle": "Найдём мастера\nза пару минут",
+  "servicesTitle": "Услуги",
+  "topMasters": "Лучшие мастера",
+  "verifiedBadge": "Проверен",
+  "verifiedNote": "Документы проверены администратором",
+  "bestPrice": "Лучшая цена",
+  "statRating": "Рейтинг",
+  "statExperience": "Опыт",
+  "statRate": "Ставка",
+  "yearsUnit": "лет",
+  "perHourUnit": "тг/час",
+  "stepOpen": "Заявка",
+  "stepChosen": "Мастер",
+  "stepWork": "Работа",
+  "stepDone": "Готово",
+  "codeSentTo": "Код отправлен на {phone}",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "changeNumber": "Изменить номер",
+  "loginSubtitle": "Войдите, чтобы заказывать услуги и откликаться на заявки",
+  "welcomeTitle": "Добро пожаловать",
+  "mastersFound": "{count, plural, one{{count} мастер} few{{count} мастера} many{{count} мастеров} other{{count} мастера}}",
+  "@mastersFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tapToHire": "Опишите задачу, и мастера пришлют цены",
+  "orderSectionWhat": "Что нужно сделать",
+  "orderSectionWhere": "Где",
+  "orderSectionBudget": "Бюджет"
 }

@@ -556,6 +556,150 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Точный адрес откроется, если клиент выберет вас'**
   String get orderAddressHidden;
+
+  /// No description provided for @heroTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдём мастера\nза пару минут'**
+  String get heroTitle;
+
+  /// No description provided for @servicesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Услуги'**
+  String get servicesTitle;
+
+  /// No description provided for @topMasters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лучшие мастера'**
+  String get topMasters;
+
+  /// No description provided for @verifiedBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверен'**
+  String get verifiedBadge;
+
+  /// No description provided for @verifiedNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы проверены администратором'**
+  String get verifiedNote;
+
+  /// No description provided for @bestPrice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лучшая цена'**
+  String get bestPrice;
+
+  /// No description provided for @statRating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рейтинг'**
+  String get statRating;
+
+  /// No description provided for @statExperience.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опыт'**
+  String get statExperience;
+
+  /// No description provided for @statRate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставка'**
+  String get statRate;
+
+  /// No description provided for @yearsUnit.
+  ///
+  /// In ru, this message translates to:
+  /// **'лет'**
+  String get yearsUnit;
+
+  /// No description provided for @perHourUnit.
+  ///
+  /// In ru, this message translates to:
+  /// **'тг/час'**
+  String get perHourUnit;
+
+  /// No description provided for @stepOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка'**
+  String get stepOpen;
+
+  /// No description provided for @stepChosen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мастер'**
+  String get stepChosen;
+
+  /// No description provided for @stepWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Работа'**
+  String get stepWork;
+
+  /// No description provided for @stepDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get stepDone;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код отправлен на {phone}'**
+  String codeSentTo(String phone);
+
+  /// No description provided for @changeNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить номер'**
+  String get changeNumber;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите, чтобы заказывать услуги и откликаться на заявки'**
+  String get loginSubtitle;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добро пожаловать'**
+  String get welcomeTitle;
+
+  /// No description provided for @mastersFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} мастер} few{{count} мастера} many{{count} мастеров} other{{count} мастера}}'**
+  String mastersFound(int count);
+
+  /// No description provided for @tapToHire.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опишите задачу, и мастера пришлют цены'**
+  String get tapToHire;
+
+  /// No description provided for @orderSectionWhat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нужно сделать'**
+  String get orderSectionWhat;
+
+  /// No description provided for @orderSectionWhere.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где'**
+  String get orderSectionWhere;
+
+  /// No description provided for @orderSectionBudget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет'**
+  String get orderSectionBudget;
 }
 
 class _AppLocalizationsDelegate

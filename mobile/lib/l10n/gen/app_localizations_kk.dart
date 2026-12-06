@@ -254,4 +254,81 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get orderAddressHidden =>
       'Клиент сізді таңдаса, нақты мекенжай ашылады';
+
+  @override
+  String get heroTitle => 'Шеберді бірнеше\nминутта табамыз';
+
+  @override
+  String get servicesTitle => 'Қызметтер';
+
+  @override
+  String get topMasters => 'Үздік шеберлер';
+
+  @override
+  String get verifiedBadge => 'Тексерілген';
+
+  @override
+  String get verifiedNote => 'Құжаттарды әкімші тексерді';
+
+  @override
+  String get bestPrice => 'Үздік баға';
+
+  @override
+  String get statRating => 'Рейтинг';
+
+  @override
+  String get statExperience => 'Тәжірибе';
+
+  @override
+  String get statRate => 'Бағасы';
+
+  @override
+  String get yearsUnit => 'жыл';
+
+  @override
+  String get perHourUnit => 'тг/сағ';
+
+  @override
+  String get stepOpen => 'Өтінім';
+
+  @override
+  String get stepChosen => 'Шебер';
+
+  @override
+  String get stepWork => 'Жұмыс';
+
+  @override
+  String get stepDone => 'Дайын';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'Код $phone нөміріне жіберілді';
+  }
+
+  @override
+  String get changeNumber => 'Нөмірді өзгерту';
+
+  @override
+  String get loginSubtitle =>
+      'Қызмет тапсырыс беру және өтінімдерге жауап беру үшін кіріңіз';
+
+  @override
+  String get welcomeTitle => 'Қош келдіңіз';
+
+  @override
+  String mastersFound(int count) {
+    return '$count шебер';
+  }
+
+  @override
+  String get tapToHire => 'Тапсырманы сипаттаңыз, шеберлер баға ұсынады';
+
+  @override
+  String get orderSectionWhat => 'Не істеу керек';
+
+  @override
+  String get orderSectionWhere => 'Қайда';
+
+  @override
+  String get orderSectionBudget => 'Бюджет';
 }

@@ -43,7 +43,7 @@ void main() {
     expect(find.text('Тест Мастер'), findsOneWidget);
     expect(find.text('4.7'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.login));
+    await tester.tap(find.byIcon(Icons.login_rounded));
     await tester.pumpAndSettle();
     expect(find.text('Получить код'), findsOneWidget);
   });

@@ -29,9 +29,10 @@ class CatalogItem {
 }
 
 class Dict {
-  const Dict(this.id, this.name);
+  const Dict(this.id, this.name, [this.slug]);
   final int id;
   final String name;
+  final String? slug;
 }
 
 /// Поиск и фильтры каталога.
@@ -83,7 +84,7 @@ class CatalogRepository {
 
   Future<List<Dict>> categories() async {
     final r = await _dio.get('/service-categories');
-    return (r.data as List).map((e) => Dict(e['id'] as int, e['name'] as String)).toList();
+    return (r.data as List).map((e) => Dict(e['id'] as int, e['name'] as String, e['slug'] as String?)).toList();
   }
 }
 

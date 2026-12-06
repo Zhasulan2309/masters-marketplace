@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router.dart';
+import 'core/theme.dart';
 import 'l10n/gen/app_localizations.dart';
 
 class MarketplaceApp extends ConsumerWidget {
@@ -14,7 +15,9 @@ class MarketplaceApp extends ConsumerWidget {
     return MaterialApp.router(
       onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appTitle,
       routerConfig: router,
-      theme: ThemeData(colorSchemeSeed: const Color(0xFF2F6FED), useMaterial3: true),
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
+      themeMode: ThemeMode.system,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

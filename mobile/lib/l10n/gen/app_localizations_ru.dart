@@ -278,4 +278,89 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get orderAddressHidden =>
       'Точный адрес откроется, если клиент выберет вас';
+
+  @override
+  String get heroTitle => 'Найдём мастера\nза пару минут';
+
+  @override
+  String get servicesTitle => 'Услуги';
+
+  @override
+  String get topMasters => 'Лучшие мастера';
+
+  @override
+  String get verifiedBadge => 'Проверен';
+
+  @override
+  String get verifiedNote => 'Документы проверены администратором';
+
+  @override
+  String get bestPrice => 'Лучшая цена';
+
+  @override
+  String get statRating => 'Рейтинг';
+
+  @override
+  String get statExperience => 'Опыт';
+
+  @override
+  String get statRate => 'Ставка';
+
+  @override
+  String get yearsUnit => 'лет';
+
+  @override
+  String get perHourUnit => 'тг/час';
+
+  @override
+  String get stepOpen => 'Заявка';
+
+  @override
+  String get stepChosen => 'Мастер';
+
+  @override
+  String get stepWork => 'Работа';
+
+  @override
+  String get stepDone => 'Готово';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'Код отправлен на $phone';
+  }
+
+  @override
+  String get changeNumber => 'Изменить номер';
+
+  @override
+  String get loginSubtitle =>
+      'Войдите, чтобы заказывать услуги и откликаться на заявки';
+
+  @override
+  String get welcomeTitle => 'Добро пожаловать';
+
+  @override
+  String mastersFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count мастера',
+      many: '$count мастеров',
+      few: '$count мастера',
+      one: '$count мастер',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tapToHire => 'Опишите задачу, и мастера пришлют цены';
+
+  @override
+  String get orderSectionWhat => 'Что нужно сделать';
+
+  @override
+  String get orderSectionWhere => 'Где';
+
+  @override
+  String get orderSectionBudget => 'Бюджет';
 }
