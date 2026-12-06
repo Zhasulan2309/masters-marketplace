@@ -3,7 +3,7 @@
 #   Swagger UI     http://localhost:8080/swagger-ui.html
 #   Консоль MinIO  http://localhost:9001
 #
-# ВНИМАНИЕ: значения по умолчанию ниже (пароль админа, секрет JWT, DEMO_DATA) только для локальной разработки.
+# ВНИМАНИЕ: значения по умолчанию ниже (пароль админа, секрет JWT, DEMO_DATA, фиксированный SMS-код) только для локальной разработки.
 # Для любого общего или боевого окружения задайте свои через .env и отключите DEMO_DATA.
 services:
   postgres:
@@ -77,6 +77,7 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin-dev-password}
       DEMO_DATA: ${DEMO_DATA:-true}
+      OTP_FIXED_CODE: ${OTP_FIXED_CODE:-111111}   # dev: любой SMS-код = 111111. Для общего окружения очистите (OTP_FIXED_CODE=)
     ports:
       - "8080:8080"
 

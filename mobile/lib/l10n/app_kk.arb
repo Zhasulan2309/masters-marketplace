@@ -49,5 +49,81 @@
   "city": "Қала",
   "hireMaster": "Шеберді жалдау",
   "hireSoon": "Өтінімдер келесі нұсқада қосылады",
-  "loginAction": "Кіру"
+  "loginAction": "Кіру",
+  "myOrders": "Менің өтінімдерім",
+  "orderFeed": "Лента",
+  "newOrder": "Жаңа өтінім",
+  "loginRequired": "Өтінімдермен жұмыс істеу үшін жүйеге кіріңіз",
+  "feedForSpecialists": "Лента анкетасы бекітілген шеберлерге қолжетімді",
+  "noOrders": "Әзірге өтінім жоқ",
+  "orderTitleLabel": "Не істеу керек",
+  "orderDescriptionLabel": "Сипаттама",
+  "streetLabel": "Мекенжай (көше, үй)",
+  "addressDetailsLabel": "Пәтер, қабат, домофон",
+  "budgetFromLabel": "Бюджет, бастап, тг",
+  "budgetToLabel": "Бюджет, дейін, тг",
+  "categoryLabel": "Санат",
+  "publish": "Жариялау",
+  "requiredField": "Міндетті өріс",
+  "bidsCount": "{count} жауап",
+  "@bidsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusOPEN": "Ашық",
+  "statusASSIGNED": "Шебер таңдалды",
+  "statusIN_PROGRESS": "Жұмыста",
+  "statusCOMPLETED": "Орындалды",
+  "statusCANCELLED": "Бас тартылды",
+  "statusDISPUTED": "Дау",
+  "bidsTitle": "Жауаптар",
+  "noBids": "Әзірге жауап жоқ. Шеберлер жақында жауап береді",
+  "acceptBid": "Таңдау",
+  "cancelOrder": "Өтінімнен бас тарту",
+  "yourBid": "Сіздің жауабыңыз",
+  "priceLabel": "Бағасы, тг",
+  "hoursLabel": "Мерзімі, сағат",
+  "messageLabel": "Клиентке хабарлама",
+  "sendBid": "Жауап беру",
+  "withdrawBid": "Жауапты қайтару",
+  "bidPENDING": "Таңдауды күтуде",
+  "bidACCEPTED": "Сізді таңдады!",
+  "bidREJECTED": "Басқа шебер таңдалды",
+  "bidWITHDRAWN": "Қайтарылды",
+  "bidPrice": "{price} тг",
+  "@bidPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetRange": "Бюджет: {range} тг",
+  "@budgetRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "addressLabel": "Мекенжай",
+  "chosenMaster": "Таңдалған шебер",
+  "logout": "Шығу",
+  "hoursShort": "{hours} сағ",
+  "@hoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCreated": "Өтінім жарияланды",
+  "bidSent": "Жауап жіберілді",
+  "confirmCancel": "Өтінімнен бас тарту керек пе?",
+  "yes": "Иә",
+  "no": "Жоқ",
+  "orderAddressHidden": "Клиент сізді таңдаса, нақты мекенжай ашылады"
 }

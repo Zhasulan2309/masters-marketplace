@@ -268,6 +268,294 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Войти'**
   String get loginAction;
+
+  /// No description provided for @myOrders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои заявки'**
+  String get myOrders;
+
+  /// No description provided for @orderFeed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лента'**
+  String get orderFeed;
+
+  /// No description provided for @newOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая заявка'**
+  String get newOrder;
+
+  /// No description provided for @loginRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите, чтобы работать с заявками'**
+  String get loginRequired;
+
+  /// No description provided for @feedForSpecialists.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лента доступна мастерам с одобренной анкетой'**
+  String get feedForSpecialists;
+
+  /// No description provided for @noOrders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявок пока нет'**
+  String get noOrders;
+
+  /// No description provided for @orderTitleLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нужно сделать'**
+  String get orderTitleLabel;
+
+  /// No description provided for @orderDescriptionLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание'**
+  String get orderDescriptionLabel;
+
+  /// No description provided for @streetLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес (улица, дом)'**
+  String get streetLabel;
+
+  /// No description provided for @addressDetailsLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Квартира, этаж, домофон'**
+  String get addressDetailsLabel;
+
+  /// No description provided for @budgetFromLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет от, тг'**
+  String get budgetFromLabel;
+
+  /// No description provided for @budgetToLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет до, тг'**
+  String get budgetToLabel;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get categoryLabel;
+
+  /// No description provided for @publish.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опубликовать'**
+  String get publish;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обязательное поле'**
+  String get requiredField;
+
+  /// No description provided for @bidsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} отклик} few{{count} отклика} many{{count} откликов} other{{count} отклика}}'**
+  String bidsCount(int count);
+
+  /// No description provided for @statusOPEN.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыта'**
+  String get statusOPEN;
+
+  /// No description provided for @statusASSIGNED.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мастер выбран'**
+  String get statusASSIGNED;
+
+  /// No description provided for @statusIN_PROGRESS.
+  ///
+  /// In ru, this message translates to:
+  /// **'В работе'**
+  String get statusIN_PROGRESS;
+
+  /// No description provided for @statusCOMPLETED.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выполнена'**
+  String get statusCOMPLETED;
+
+  /// No description provided for @statusCANCELLED.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменена'**
+  String get statusCANCELLED;
+
+  /// No description provided for @statusDISPUTED.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спор'**
+  String get statusDISPUTED;
+
+  /// No description provided for @bidsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отклики'**
+  String get bidsTitle;
+
+  /// No description provided for @noBids.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откликов пока нет. Мастера скоро ответят'**
+  String get noBids;
+
+  /// No description provided for @acceptBid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать'**
+  String get acceptBid;
+
+  /// No description provided for @cancelOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить заявку'**
+  String get cancelOrder;
+
+  /// No description provided for @yourBid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш отклик'**
+  String get yourBid;
+
+  /// No description provided for @priceLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена, тг'**
+  String get priceLabel;
+
+  /// No description provided for @hoursLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок, часов'**
+  String get hoursLabel;
+
+  /// No description provided for @messageLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщение клиенту'**
+  String get messageLabel;
+
+  /// No description provided for @sendBid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откликнуться'**
+  String get sendBid;
+
+  /// No description provided for @withdrawBid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отозвать отклик'**
+  String get withdrawBid;
+
+  /// No description provided for @bidPENDING.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидает выбора'**
+  String get bidPENDING;
+
+  /// No description provided for @bidACCEPTED.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вас выбрали!'**
+  String get bidACCEPTED;
+
+  /// No description provided for @bidREJECTED.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбран другой мастер'**
+  String get bidREJECTED;
+
+  /// No description provided for @bidWITHDRAWN.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отозван'**
+  String get bidWITHDRAWN;
+
+  /// No description provided for @bidPrice.
+  ///
+  /// In ru, this message translates to:
+  /// **'{price} тг'**
+  String bidPrice(String price);
+
+  /// No description provided for @budgetRange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет: {range} тг'**
+  String budgetRange(String range);
+
+  /// No description provided for @addressLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес'**
+  String get addressLabel;
+
+  /// No description provided for @chosenMaster.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбран мастер'**
+  String get chosenMaster;
+
+  /// No description provided for @logout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get logout;
+
+  /// No description provided for @hoursShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'{hours} ч'**
+  String hoursShort(String hours);
+
+  /// No description provided for @orderCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка опубликована'**
+  String get orderCreated;
+
+  /// No description provided for @bidSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отклик отправлен'**
+  String get bidSent;
+
+  /// No description provided for @confirmCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить заявку?'**
+  String get confirmCancel;
+
+  /// No description provided for @yes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Да'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет'**
+  String get no;
+
+  /// No description provided for @orderAddressHidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точный адрес откроется, если клиент выберет вас'**
+  String get orderAddressHidden;
 }
 
 class _AppLocalizationsDelegate

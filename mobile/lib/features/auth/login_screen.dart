@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import '../../core/token_storage.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../orders/orders_data.dart';
 
 /// Вход по номеру телефона и SMS-коду (POST /auth/otp/request и /auth/otp/verify).
 class LoginScreen extends ConsumerStatefulWidget {
@@ -59,6 +60,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         await ref
             .read(tokenStorageProvider)
             .save(r.data['accessToken'] as String, r.data['refreshToken'] as String);
+        ref.invalidate(loggedInProvider);
+        ref.invalidate(meProvider);
+        ref.invalidate(myOrdersProvider);
+        ref.invalidate(feedProvider);
         if (mounted) context.go('/');
       });
 

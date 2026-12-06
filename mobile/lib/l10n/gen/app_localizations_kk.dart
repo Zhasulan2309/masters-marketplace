@@ -100,4 +100,158 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get loginAction => 'Кіру';
+
+  @override
+  String get myOrders => 'Менің өтінімдерім';
+
+  @override
+  String get orderFeed => 'Лента';
+
+  @override
+  String get newOrder => 'Жаңа өтінім';
+
+  @override
+  String get loginRequired => 'Өтінімдермен жұмыс істеу үшін жүйеге кіріңіз';
+
+  @override
+  String get feedForSpecialists =>
+      'Лента анкетасы бекітілген шеберлерге қолжетімді';
+
+  @override
+  String get noOrders => 'Әзірге өтінім жоқ';
+
+  @override
+  String get orderTitleLabel => 'Не істеу керек';
+
+  @override
+  String get orderDescriptionLabel => 'Сипаттама';
+
+  @override
+  String get streetLabel => 'Мекенжай (көше, үй)';
+
+  @override
+  String get addressDetailsLabel => 'Пәтер, қабат, домофон';
+
+  @override
+  String get budgetFromLabel => 'Бюджет, бастап, тг';
+
+  @override
+  String get budgetToLabel => 'Бюджет, дейін, тг';
+
+  @override
+  String get categoryLabel => 'Санат';
+
+  @override
+  String get publish => 'Жариялау';
+
+  @override
+  String get requiredField => 'Міндетті өріс';
+
+  @override
+  String bidsCount(int count) {
+    return '$count жауап';
+  }
+
+  @override
+  String get statusOPEN => 'Ашық';
+
+  @override
+  String get statusASSIGNED => 'Шебер таңдалды';
+
+  @override
+  String get statusIN_PROGRESS => 'Жұмыста';
+
+  @override
+  String get statusCOMPLETED => 'Орындалды';
+
+  @override
+  String get statusCANCELLED => 'Бас тартылды';
+
+  @override
+  String get statusDISPUTED => 'Дау';
+
+  @override
+  String get bidsTitle => 'Жауаптар';
+
+  @override
+  String get noBids => 'Әзірге жауап жоқ. Шеберлер жақында жауап береді';
+
+  @override
+  String get acceptBid => 'Таңдау';
+
+  @override
+  String get cancelOrder => 'Өтінімнен бас тарту';
+
+  @override
+  String get yourBid => 'Сіздің жауабыңыз';
+
+  @override
+  String get priceLabel => 'Бағасы, тг';
+
+  @override
+  String get hoursLabel => 'Мерзімі, сағат';
+
+  @override
+  String get messageLabel => 'Клиентке хабарлама';
+
+  @override
+  String get sendBid => 'Жауап беру';
+
+  @override
+  String get withdrawBid => 'Жауапты қайтару';
+
+  @override
+  String get bidPENDING => 'Таңдауды күтуде';
+
+  @override
+  String get bidACCEPTED => 'Сізді таңдады!';
+
+  @override
+  String get bidREJECTED => 'Басқа шебер таңдалды';
+
+  @override
+  String get bidWITHDRAWN => 'Қайтарылды';
+
+  @override
+  String bidPrice(String price) {
+    return '$price тг';
+  }
+
+  @override
+  String budgetRange(String range) {
+    return 'Бюджет: $range тг';
+  }
+
+  @override
+  String get addressLabel => 'Мекенжай';
+
+  @override
+  String get chosenMaster => 'Таңдалған шебер';
+
+  @override
+  String get logout => 'Шығу';
+
+  @override
+  String hoursShort(String hours) {
+    return '$hours сағ';
+  }
+
+  @override
+  String get orderCreated => 'Өтінім жарияланды';
+
+  @override
+  String get bidSent => 'Жауап жіберілді';
+
+  @override
+  String get confirmCancel => 'Өтінімнен бас тарту керек пе?';
+
+  @override
+  String get yes => 'Иә';
+
+  @override
+  String get no => 'Жоқ';
+
+  @override
+  String get orderAddressHidden =>
+      'Клиент сізді таңдаса, нақты мекенжай ашылады';
 }

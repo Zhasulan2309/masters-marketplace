@@ -49,5 +49,81 @@
   "city": "Город",
   "hireMaster": "Нанять мастера",
   "hireSoon": "Заявки появятся в следующей версии",
-  "loginAction": "Войти"
+  "loginAction": "Войти",
+  "myOrders": "Мои заявки",
+  "orderFeed": "Лента",
+  "newOrder": "Новая заявка",
+  "loginRequired": "Войдите, чтобы работать с заявками",
+  "feedForSpecialists": "Лента доступна мастерам с одобренной анкетой",
+  "noOrders": "Заявок пока нет",
+  "orderTitleLabel": "Что нужно сделать",
+  "orderDescriptionLabel": "Описание",
+  "streetLabel": "Адрес (улица, дом)",
+  "addressDetailsLabel": "Квартира, этаж, домофон",
+  "budgetFromLabel": "Бюджет от, тг",
+  "budgetToLabel": "Бюджет до, тг",
+  "categoryLabel": "Категория",
+  "publish": "Опубликовать",
+  "requiredField": "Обязательное поле",
+  "bidsCount": "{count, plural, one{{count} отклик} few{{count} отклика} many{{count} откликов} other{{count} отклика}}",
+  "@bidsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusOPEN": "Открыта",
+  "statusASSIGNED": "Мастер выбран",
+  "statusIN_PROGRESS": "В работе",
+  "statusCOMPLETED": "Выполнена",
+  "statusCANCELLED": "Отменена",
+  "statusDISPUTED": "Спор",
+  "bidsTitle": "Отклики",
+  "noBids": "Откликов пока нет. Мастера скоро ответят",
+  "acceptBid": "Выбрать",
+  "cancelOrder": "Отменить заявку",
+  "yourBid": "Ваш отклик",
+  "priceLabel": "Цена, тг",
+  "hoursLabel": "Срок, часов",
+  "messageLabel": "Сообщение клиенту",
+  "sendBid": "Откликнуться",
+  "withdrawBid": "Отозвать отклик",
+  "bidPENDING": "Ожидает выбора",
+  "bidACCEPTED": "Вас выбрали!",
+  "bidREJECTED": "Выбран другой мастер",
+  "bidWITHDRAWN": "Отозван",
+  "bidPrice": "{price} тг",
+  "@bidPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetRange": "Бюджет: {range} тг",
+  "@budgetRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "addressLabel": "Адрес",
+  "chosenMaster": "Выбран мастер",
+  "logout": "Выйти",
+  "hoursShort": "{hours} ч",
+  "@hoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCreated": "Заявка опубликована",
+  "bidSent": "Отклик отправлен",
+  "confirmCancel": "Отменить заявку?",
+  "yes": "Да",
+  "no": "Нет",
+  "orderAddressHidden": "Точный адрес откроется, если клиент выберет вас"
 }
