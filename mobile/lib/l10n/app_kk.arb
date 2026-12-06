@@ -10,5 +10,44 @@
   "tabShop": "Дүкен",
   "tabChats": "Чаттар",
   "tabProfile": "Профиль",
-  "comingSoon": "Бұл бөлім жақында қосылады"
+  "comingSoon": "Бұл бөлім жақында қосылады",
+  "tabMasters": "Шеберлер",
+  "searchHint": "Аты бойынша іздеу",
+  "allCities": "Барлық қалалар",
+  "allCategories": "Барлығы",
+  "rateFrom": "сағатына {rate} тг-ден",
+  "@rateFrom": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "experienceYears": "Тәжірибе: {years} жыл",
+  "@experienceYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "noRatingYet": "Баға жоқ",
+  "reviewsCount": "{count} баға",
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mastersEmpty": "Сұранысыңыз бойынша шебер табылмады",
+  "loadError": "Деректерді жүктеу мүмкін болмады",
+  "retry": "Қайталау",
+  "aboutMaster": "Шебер туралы",
+  "availableNow": "Тапсырыс қабылдайды",
+  "unavailableNow": "Қазір бос емес",
+  "city": "Қала",
+  "hireMaster": "Шеберді жалдау",
+  "hireSoon": "Өтінімдер келесі нұсқада қосылады",
+  "loginAction": "Кіру"
 }

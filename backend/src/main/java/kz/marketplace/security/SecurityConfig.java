@@ -28,6 +28,8 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**",
                         "/swagger-ui.html").permitAll()
                 .requestMatchers("/api/v1/ping", "/api/v1/auth/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/specialists/me").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/v1/specialists", "/api/v1/specialists/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/cities", "/api/v1/service-categories",
                         "/api/v1/product-categories", "/api/v1/products/**").permitAll()
                 .requestMatchers("/api/v1/payments/webhook/**").permitAll()   // подпись проверяется внутри

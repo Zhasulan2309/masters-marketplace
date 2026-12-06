@@ -39,6 +39,25 @@ public class DemoDataSeeder {
     private record Demo(String name, String slug, String status, String comment, int years, int rate, String bio) {
     }
 
+    /** Одобренные мастера для публичного каталога: имя, категория, город (индекс в списке городов), стаж, ставка, рейтинг. */
+    private record Catalog(String name, String slug, int cityIdx, int years, int rate, String bio,
+                           int ratingSum, int ratingCount) {
+    }
+
+    private static final List<Catalog> CATALOG = List.of(
+            new Catalog("Бауыржан Каримов", "plumber", 0, 10, 4500,
+                    "Сантехник с опытом: установка бойлеров, разводка труб, замена стояков.", 235, 50),
+            new Catalog("Айгерим Нурланова", "electrician", 1, 7, 5500,
+                    "Электрика в квартирах и офисах, сборка щитков, умный свет.", 138, 30),
+            new Catalog("Сергей Ковалёв", "finishing", 1, 15, 7000,
+                    "Ремонт под ключ: черновая и чистовая отделка, стяжка, натяжные потолки.", 96, 20),
+            new Catalog("Талгат Жумабеков", "appliance-repair", 2, 9, 4000,
+                    "Ремонт холодильников, стиральных машин и кондиционеров на дому.", 62, 14),
+            new Catalog("Асель Мусина", "plumber", 2, 4, 3500,
+                    "Устранение протечек и засоров, установка раковин и унитазов.", 0, 0),
+            new Catalog("Руслан Ибраев", "electrician", 0, 11, 6000,
+                    "Монтаж проводки в новостройках, замена автоматов, видеодомофоны.", 187, 40));
+
     private static final List<Demo> DEMOS = List.of(
             new Demo("Азамат Сериков", "plumber", SpecialistProfile.PENDING, null, 8, 4000,
                     "Монтаж и ремонт сантехники, замена смесителей, устранение засоров."),
@@ -59,11 +78,14 @@ public class DemoDataSeeder {
     private final StorageService storage;
     private final StorageProperties storageProps;
     private final PasswordEncoder encoder;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     public DemoDataSeeder(UserRepository users, SpecialistProfileRepository profiles,
                           SpecialistDocumentRepository documents, StoredFileRepository files, CityRepository cities,
                           ServiceCategoryRepository categories, StorageService storage,
-                          StorageProperties storageProps, PasswordEncoder encoder) {
+                          StorageProperties storageProps, PasswordEncoder encoder,
+                          org.springframework.jdbc.core.JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
         this.users = users;
         this.profiles = profiles;
         this.documents = documents;
@@ -78,7 +100,10 @@ public class DemoDataSeeder {
     @EventListener(ApplicationReadyEvent.class)
     @Transactional
     public void seed() {
-        if (users.existsByEmail("demo.master1@example.com")) return;       // уже заполнено
+        if (users.existsByEmail("demo.master1@example.com")) {                // уже заполнено
+            seedCatalog(encoder.encode(DEMO_PASSWORD));
+            return;
+        }
         int cityId = cities.findByActiveTrueOrderByIdAsc().get(0).getId();
         String hash = encoder.encode(DEMO_PASSWORD);
 
@@ -109,7 +134,43 @@ public class DemoDataSeeder {
             // Документ нужен тем, кто ждёт проверки или был отклонён; у одобренного он тоже был
             addDemoDocument(u, d.name());
         }
+        seedCatalog(hash);
         log.warn("Созданы демо-мастера (demo.master1..4@example.com, пароль {}). Только для разработки!", DEMO_PASSWORD);
+    }
+
+    /** Дозаполняет каталог одобренными мастерами с рейтингом. Отдельная проверка: старые базы получат их при перезапуске. */
+    private void seedCatalog(String hash) {
+        var cityList = cities.findByActiveTrueOrderByIdAsc();
+        for (int i = 0; i < CATALOG.size(); i++) {
+            Catalog d = CATALOG.get(i);
+            String email = "demo.catalog" + (i + 1) + "@example.com";
+            var category = categories.findBySlug(d.slug());
+            if (category.isEmpty() || users.existsByEmail(email) || cityList.isEmpty()) continue;
+
+            User u = new User();
+            u.setFullName(d.name());
+            u.setEmail(email);
+            u.setPhone("+7702000000" + (i + 1));
+            u.setPasswordHash(hash);
+            u.getRoles().add(User.ROLE_CLIENT);
+            u.getRoles().add("SPECIALIST");
+            u = users.save(u);
+
+            SpecialistProfile p = new SpecialistProfile(u.getId());
+            p.setCityId(cityList.get(Math.min(d.cityIdx(), cityList.size() - 1)).getId());
+            p.getCategoryIds().add(category.get().getId());
+            p.setBio(d.bio());
+            p.setExperienceYears(d.years());
+            p.setHourlyRateFrom(java.math.BigDecimal.valueOf(d.rate()));
+            p.setModerationStatus(SpecialistProfile.APPROVED);
+            profiles.save(p);
+            if (d.ratingCount() > 0) {
+                users.flush(); // JdbcTemplate не видит ещё не сброшенных строк JPA
+                jdbc.update("INSERT INTO user_rating_stats(user_id, role, rating_sum, rating_count) "
+                        + "VALUES (?, 'SPECIALIST', ?, ?) ON CONFLICT DO NOTHING",
+                        u.getId(), d.ratingSum(), d.ratingCount());
+            }
+        }
     }
 
     /** Кладёт в приватный бакет SVG-«удостоверение». Если хранилище недоступно, мастер остаётся без документа. */

@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,7 +12,8 @@ Dio createDio(TokenStorage tokens) {
     baseUrl: apiBaseUrl,
     connectTimeout: const Duration(seconds: 10),
     receiveTimeout: const Duration(seconds: 20),
-    headers: {'Accept-Language': 'ru'},
+    // Названия городов и категорий приходят на языке устройства (kk или ru)
+    headers: {'Accept-Language': PlatformDispatcher.instance.locale.languageCode == 'kk' ? 'kk' : 'ru'},
   ));
 
   dio.interceptors.add(InterceptorsWrapper(

@@ -40,4 +40,80 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get comingSoon => 'Скоро здесь появится раздел';
+
+  @override
+  String get tabMasters => 'Мастера';
+
+  @override
+  String get searchHint => 'Поиск по имени';
+
+  @override
+  String get allCities => 'Все города';
+
+  @override
+  String get allCategories => 'Все';
+
+  @override
+  String rateFrom(String rate) {
+    return 'от $rate тг/ч';
+  }
+
+  @override
+  String experienceYears(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years года',
+      many: '$years лет',
+      few: '$years года',
+      one: '$years год',
+    );
+    return 'Стаж: $_temp0';
+  }
+
+  @override
+  String get noRatingYet => 'Нет оценок';
+
+  @override
+  String reviewsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count оценки',
+      many: '$count оценок',
+      few: '$count оценки',
+      one: '$count оценка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mastersEmpty => 'Мастеров по вашему запросу не найдено';
+
+  @override
+  String get loadError => 'Не удалось загрузить данные';
+
+  @override
+  String get retry => 'Повторить';
+
+  @override
+  String get aboutMaster => 'О мастере';
+
+  @override
+  String get availableNow => 'Принимает заказы';
+
+  @override
+  String get unavailableNow => 'Сейчас занят';
+
+  @override
+  String get city => 'Город';
+
+  @override
+  String get hireMaster => 'Нанять мастера';
+
+  @override
+  String get hireSoon => 'Заявки появятся в следующей версии';
+
+  @override
+  String get loginAction => 'Войти';
 }

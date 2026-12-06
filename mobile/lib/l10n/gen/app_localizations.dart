@@ -160,6 +160,114 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Скоро здесь появится раздел'**
   String get comingSoon;
+
+  /// No description provided for @tabMasters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мастера'**
+  String get tabMasters;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по имени'**
+  String get searchHint;
+
+  /// No description provided for @allCities.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все города'**
+  String get allCities;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get allCategories;
+
+  /// No description provided for @rateFrom.
+  ///
+  /// In ru, this message translates to:
+  /// **'от {rate} тг/ч'**
+  String rateFrom(String rate);
+
+  /// No description provided for @experienceYears.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стаж: {years, plural, one{{years} год} few{{years} года} many{{years} лет} other{{years} года}}'**
+  String experienceYears(int years);
+
+  /// No description provided for @noRatingYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет оценок'**
+  String get noRatingYet;
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} оценка} few{{count} оценки} many{{count} оценок} other{{count} оценки}}'**
+  String reviewsCount(int count);
+
+  /// No description provided for @mastersEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мастеров по вашему запросу не найдено'**
+  String get mastersEmpty;
+
+  /// No description provided for @loadError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить данные'**
+  String get loadError;
+
+  /// No description provided for @retry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get retry;
+
+  /// No description provided for @aboutMaster.
+  ///
+  /// In ru, this message translates to:
+  /// **'О мастере'**
+  String get aboutMaster;
+
+  /// No description provided for @availableNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принимает заказы'**
+  String get availableNow;
+
+  /// No description provided for @unavailableNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас занят'**
+  String get unavailableNow;
+
+  /// No description provided for @city.
+  ///
+  /// In ru, this message translates to:
+  /// **'Город'**
+  String get city;
+
+  /// No description provided for @hireMaster.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нанять мастера'**
+  String get hireMaster;
+
+  /// No description provided for @hireSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявки появятся в следующей версии'**
+  String get hireSoon;
+
+  /// No description provided for @loginAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти'**
+  String get loginAction;
 }
 
 class _AppLocalizationsDelegate

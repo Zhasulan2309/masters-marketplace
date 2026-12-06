@@ -10,5 +10,44 @@
   "tabShop": "Магазин",
   "tabChats": "Чаты",
   "tabProfile": "Профиль",
-  "comingSoon": "Скоро здесь появится раздел"
+  "comingSoon": "Скоро здесь появится раздел",
+  "tabMasters": "Мастера",
+  "searchHint": "Поиск по имени",
+  "allCities": "Все города",
+  "allCategories": "Все",
+  "rateFrom": "от {rate} тг/ч",
+  "@rateFrom": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "experienceYears": "Стаж: {years, plural, one{{years} год} few{{years} года} many{{years} лет} other{{years} года}}",
+  "@experienceYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "noRatingYet": "Нет оценок",
+  "reviewsCount": "{count, plural, one{{count} оценка} few{{count} оценки} many{{count} оценок} other{{count} оценки}}",
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mastersEmpty": "Мастеров по вашему запросу не найдено",
+  "loadError": "Не удалось загрузить данные",
+  "retry": "Повторить",
+  "aboutMaster": "О мастере",
+  "availableNow": "Принимает заказы",
+  "unavailableNow": "Сейчас занят",
+  "city": "Город",
+  "hireMaster": "Нанять мастера",
+  "hireSoon": "Заявки появятся в следующей версии",
+  "loginAction": "Войти"
 }
