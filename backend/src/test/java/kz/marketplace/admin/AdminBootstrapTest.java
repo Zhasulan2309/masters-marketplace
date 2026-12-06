@@ -48,9 +48,10 @@ class AdminBootstrapTest extends EmbeddedPostgresTestBase {
         assertTrue(JsonPath.<java.util.List<String>>read(body, "$.user.roles").contains("ADMIN"));
         String token = JsonPath.read(body, "$.accessToken");
 
-        // админ проходит проверку роли: контроллера /admin/dashboard пока нет, поэтому 404, а не 403
+        // админ проходит проверку роли и получает сводку
         mvc.perform(get("/api/v1/admin/dashboard").header("Authorization", "Bearer " + token))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pendingSpecialists").exists());
     }
 
     @Test

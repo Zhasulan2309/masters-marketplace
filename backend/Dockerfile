@@ -1,7 +1,8 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
 COPY pom.xml .
-RUN mvn -q -B dependency:go-offline
+# Зависимости отдельным слоем: пересборка после правки кода не качает их заново
+RUN mvn -q -B dependency:go-offline -DexcludeScope=test
 COPY src ./src
 RUN mvn -q -B -DskipTests package
 

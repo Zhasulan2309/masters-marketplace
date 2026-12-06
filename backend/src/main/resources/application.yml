@@ -47,6 +47,7 @@ app:
     admin:                      # первый админ; пока оба пусты, сидер выключен
       email: ${ADMIN_EMAIL:}
       password: ${ADMIN_PASSWORD:}   # минимум 12 символов
+    demo-data: ${DEMO_DATA:false}    # true = создать демо-мастеров (только для разработки)
   sms:
     provider: log             # log = код пишется в лог (только dev). Для прода нужен реальный провайдер
   auth:

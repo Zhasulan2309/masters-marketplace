@@ -46,3 +46,15 @@ table { width: 100%; border-collapse: collapse; background: #fff; border-radius:
 th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #eceef3; }
 th { background: #f9fafc; font-size: 13px; color: #6b7280; }
 td.actions { display: flex; gap: 8px; justify-content: flex-end; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover { background: #f6f8fd; }
+tr.details td { background: #f9fafc; }
+dl { display: grid; grid-template-columns: 200px 1fr; gap: 8px 16px; margin: 0; }
+dt { color: #6b7280; font-size: 13px; }
+dd { margin: 0; }
+button.doc { background: #e4e7ee; color: #1f2430; margin-right: 8px; }
+
+.badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; background: #e4e7ee; }
+.badge.pending { background: #fff1cc; color: #7a5a00; }
+.badge.approved { background: #d7f3df; color: #1b6b36; }
+.badge.rejected { background: #fbdcdc; color: #8f2424; }

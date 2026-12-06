@@ -1,5 +1,10 @@
-# Локальная инфраструктура: docker compose up -d
-# Бэк, админка и мобилка запускаются отдельно (см. README.md).
+# Весь проект одной командой:  docker compose up -d --build
+#   Админка        http://localhost:3000
+#   Swagger UI     http://localhost:8080/swagger-ui.html
+#   Консоль MinIO  http://localhost:9001
+#
+# ВНИМАНИЕ: значения по умолчанию ниже (пароль админа, секрет JWT, DEMO_DATA) только для локальной разработки.
+# Для любого общего или боевого окружения задайте свои через .env и отключите DEMO_DATA.
 services:
   postgres:
     image: postgres:16-alpine
@@ -22,37 +27,65 @@ services:
     ports:
       - "6379:6379"
 
+  # Команда MinIO перестала публиковать официальные образы (minio/minio и quay.io больше недоступны),
+  # поэтому берём архивную сборку Bitnami. Только для локальной разработки: обновлений безопасности у неё нет.
+  # Для продакшена используйте облачное S3 (AWS, Yandex, Selectel и т.п.): код работает с любым S3-совместимым хранилищем.
   minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
+    image: bitnamilegacy/minio:latest
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
     ports:
-      - "9000:9000"   # S3 API
+      - "9000:9000"   # S3 API (по этому адресу браузер скачивает файлы по временным ссылкам)
       - "9001:9001"   # веб-консоль
     volumes:
-      - miniodata:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+      - miniodata:/bitnami/minio/data
 
-  # Создаёт бакеты: публичный (фото товаров и т.п.) и приватный (документы мастеров)
+  # Создаёт бакеты: публичный (фото товаров и т.п.) и приватный (документы мастеров).
+  # Ждёт, пока MinIO начнёт отвечать, и завершается.
   minio-init:
-    image: minio/mc:latest
+    image: bitnamilegacy/minio-client:latest
     depends_on:
-      minio:
-        condition: service_healthy
+      - minio
     entrypoint: >
       /bin/sh -c "
-      mc alias set local http://minio:9000 ${S3_ACCESS_KEY:-minioadmin} ${S3_SECRET_KEY:-minioadmin} &&
+      until mc alias set local http://minio:9000 ${S3_ACCESS_KEY:-minioadmin} ${S3_SECRET_KEY:-minioadmin}; do echo 'waiting for minio...'; sleep 2; done &&
       mc mb --ignore-existing local/${S3_PUBLIC_BUCKET:-marketplace-public} &&
       mc mb --ignore-existing local/${S3_PRIVATE_BUCKET:-marketplace-private} &&
       mc anonymous set download local/${S3_PUBLIC_BUCKET:-marketplace-public} &&
       echo 'buckets ready'
       "
+
+  backend:
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-marketplace}
+      DB_USER: ${DB_USER:-marketplace}
+      DB_PASSWORD: ${DB_PASSWORD:-marketplace}
+      S3_ENDPOINT: http://minio:9000            # куда ходит сам бэк
+      S3_PUBLIC_ENDPOINT: http://localhost:9000 # что подставляется в ссылки для браузера и телефона
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+      S3_PUBLIC_BUCKET: ${S3_PUBLIC_BUCKET:-marketplace-public}
+      S3_PRIVATE_BUCKET: ${S3_PRIVATE_BUCKET:-marketplace-private}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-dev-only-secret}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin-dev-password}
+      DEMO_DATA: ${DEMO_DATA:-true}
+    ports:
+      - "8080:8080"
+
+  admin:
+    build: ./admin
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
 
 volumes:
   pgdata:

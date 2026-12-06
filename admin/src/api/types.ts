@@ -43,14 +43,25 @@ export interface Dashboard {
   pendingSpecialists: number;
 }
 
-export interface SpecialistProfile {
+export interface SpecialistDocument {
+  id: string;
+  docType: string;
+  fileId: string;
+}
+
+/** Анкета мастера для админа (AdminProfileResponse на бэке). */
+export interface AdminSpecialist {
   userId: string;
   fullName: string;
-  cityId: number;
-  categoryIds: number[];
-  bio?: string;
-  experienceYears?: number;
+  phone?: string | null;
+  email?: string | null;
+  cityName: string;
+  categoryNames: string[];
+  bio?: string | null;
+  experienceYears?: number | null;
+  hourlyRateFrom?: number | null;
   moderationStatus: ModerationStatus;
   moderationComment?: string | null;
-  documents: { id: string; docType: string; fileId: string }[];
+  documents: SpecialistDocument[];
+  updatedAt: string;
 }

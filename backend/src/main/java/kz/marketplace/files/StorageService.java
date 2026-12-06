@@ -4,6 +4,7 @@ import java.net.URL;
 import java.time.Duration;
 import kz.marketplace.common.config.StorageProperties;
 import org.springframework.stereotype.Service;
+import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
@@ -14,10 +15,7 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
 import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest;
 
-/**
- * Низкоуровневая работа с хранилищем. Бизнес-логика файлов (таблица files, лимиты,
- * превью) будет в FileService поверх этого класса.
- */
+/** Низкоуровневая работа с S3/MinIO. Бизнес-правила файлов живут в FileService. */
 @Service
 public class StorageService {
 
@@ -31,14 +29,13 @@ public class StorageService {
         this.props = props;
     }
 
-    public String bucketFor(boolean isPrivate) {
-        return isPrivate ? props.privateBucket() : props.publicBucket();
-    }
-
-    /** Ссылка, по которой клиент грузит файл методом PUT напрямую в хранилище. */
-    public URL presignUpload(String bucket, String key, String contentType) {
+    /**
+     * Ссылка для загрузки файла методом PUT напрямую в хранилище. Тип и размер входят в подпись:
+     * клиент обязан отправить ровно такой Content-Type и Content-Length, иначе хранилище откажет.
+     */
+    public URL presignUpload(String bucket, String key, String contentType, long contentLength) {
         PutObjectRequest put = PutObjectRequest.builder()
-                .bucket(bucket).key(key).contentType(contentType).build();
+                .bucket(bucket).key(key).contentType(contentType).contentLength(contentLength).build();
         return presigner.presignPutObject(PutObjectPresignRequest.builder()
                 .signatureDuration(props.uploadUrlTtl())
                 .putObjectRequest(put)
@@ -61,5 +58,11 @@ public class StorageService {
         } catch (NoSuchKeyException e) {
             return null;
         }
+    }
+
+    /** Загрузка самим бэком (демо-данные, сгенерированные файлы). */
+    public void putObject(String bucket, String key, String contentType, byte[] bytes) {
+        s3.putObject(PutObjectRequest.builder().bucket(bucket).key(key).contentType(contentType).build(),
+                RequestBody.fromBytes(bytes));
     }
 }
